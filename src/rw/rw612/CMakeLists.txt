@@ -155,6 +155,14 @@ else()
     )
 endif()
 
+# ISP5261 has a 4 MB flash, RD/FRDM-RW612 boards have 64 MB: use a dedicated
+# linker script for it.
+if(OT_NXP_BOARD_NAME MATCHES "isp5261")
+    set(OT_NXP_RW612_LINKER_SCRIPT "rw612_isp5261.ld")
+else()
+    set(OT_NXP_RW612_LINKER_SCRIPT "rw612.ld")
+endif()
+
 add_library(${OT_PLATFORM_LIB}
     ${PLATFORM_FILES}
     ${PROJECT_SOURCE_DIR}/src/common/spinel/radio.cpp
@@ -189,13 +197,13 @@ target_link_libraries(${OT_PLATFORM_LIB}
         ${NXP_BOARD_LIB}
     PUBLIC
         ${OT_LWIP_LIBS}
-        -T${PROJECT_SOURCE_DIR}/src/rw/rw612/rw612.ld
+        -T${PROJECT_SOURCE_DIR}/src/rw/rw612/${OT_NXP_RW612_LINKER_SCRIPT}
         -Wl,-Map=${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<TARGET_PROPERTY:NAME>.map,-print-memory-usage
         -Wl,--gc-sections,--defsym=gUseNVMLink_d=1
 )
 
 # Rebuild executables if the linker script is changed
-set_target_properties(ot-config PROPERTIES INTERFACE_LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/rw612.ld)
+set_target_properties(ot-config PROPERTIES INTERFACE_LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${OT_NXP_RW612_LINKER_SCRIPT})
 
 target_compile_definitions(${OT_PLATFORM_LIB}
     PUBLIC

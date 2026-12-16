@@ -203,6 +203,37 @@ if(OT_NXP_ENABLE_WPA_SUPP_MBEDTLS)
     )
 endif()
 
+# --------------------------------------------------------------------------
+# ISP5261 (Insight SiP RW612 module): 4 MB QSPI NOR instead of the 64 MB part
+# fitted on RD-RW612-BGA / FRDM-RW612. The SDK ships a board specific mflash
+# driver using 4-byte addressing commands; replace it by the ISP5261 one.
+# Note: the ISP5261 carrier board has an external 32.768 kHz crystal, so it
+# falls through to the gBoardUseFro32k_d=0 branch below, like rw612_rd.
+# --------------------------------------------------------------------------
+if(OT_NXP_BOARD_NAME MATCHES "isp5261")
+    set(_isp5261_mflash_removed OFF)
+    foreach(_mflash_board frdmrw612 rdrw612bga rw612)
+        if(EXISTS ${SdkRootDirPath}/components/flash/mflash/${_mflash_board}/mflash_drv.c)
+            mcux_project_remove_source(
+                BASE_PATH ${SdkRootDirPath}
+                SOURCES components/flash/mflash/${_mflash_board}/mflash_drv.c
+            )
+            set(_isp5261_mflash_removed ON)
+        endif()
+    endforeach()
+    if(NOT _isp5261_mflash_removed)
+        message(WARNING
+            "ISP5261: SDK mflash_drv.c not found under components/flash/mflash/<board>/. "
+            "If the link fails with duplicate mflash_drv_* symbols, locate the SDK "
+            "mflash driver and add its folder to this loop.")
+    endif()
+
+    mcux_add_source(
+        BASE_PATH ${OT_NXP_ROOT}
+        SOURCES boards/rw612/isp5261/mflash_drv.c
+    )
+endif()
+
 if (OT_NXP_BOARD_NAME MATCHES "rw612_frdm")
     mcux_add_macro(
         -DgBoardUseFro32k_d=1

@@ -45,6 +45,11 @@ elseif (OT_NXP_BOARD_NAME MATCHES "rw612_frdm")
     list(APPEND RW612_BOARD_SOURCES
         rw612_frdm/flash_config.c
     )
+elseif (OT_NXP_BOARD_NAME MATCHES "isp5261")
+    message( VERBOSE "isp5261 board is selected")
+    list(APPEND RW612_BOARD_SOURCES
+        isp5261/flash_config.c
+    )
 else()
     message (FATAL_ERROR "No board is specified!")
 endif()
